@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Local data and generated outputs
+data/*.csv
+/*.csv
+graphs/*.png
+models/*.joblib
+reports/*.csv
+
+# Local configuration and editor files
+.env
+

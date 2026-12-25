@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "name": "Web app (Streamlit)",
+      "module": "streamlit",
+      "args": [
+        "run",
+        "app.py"
+      ]
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "name": "Run full pipeline (main.py)",
+      "program": "${workspaceFolder}/main.py"
+    },
+    {
+      "type": "debugpy",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "name": "Batch train (batch_train.py)",
+      "program": "${workspaceFolder}/batch_train.py"
+    }
+  ]
+}
