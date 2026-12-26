@@ -72,6 +72,33 @@ def _resolve_dataset(uploaded_file, selected_existing):
     return None
 
 
+def _format_comparison_percentages(comparison, test_actual):
+    """Convert evaluation metrics (MAE, RMSE, R2, MAPE, MBE) to percentage values for display."""
+    df = comparison.copy()
+    actual_mean = float(pd.Series(test_actual).mean()) if test_actual is not None and len(test_actual) else 0.0
+    denom = abs(actual_mean) if actual_mean != 0 else float("nan")
+
+    rename_map = {}
+    for col in ("MAE", "RMSE", "MBE"):
+        if col in df.columns:
+            df[col] = (df[col] / denom) * 100.0
+            rename_map[col] = f"{col} (%)"
+
+    if "R2" in df.columns:
+        df["R2"] = df["R2"] * 100.0
+        rename_map["R2"] = "R2 (%)"
+
+    if "MAPE" in df.columns:
+        rename_map["MAPE"] = "MAPE (%)"
+
+    df = df.rename(columns=rename_map)
+    column_config = {
+        col: st.column_config.NumberColumn(col, format="%.2f%%")
+        for col in rename_map.values()
+    }
+    return df, column_config
+
+
 with st.sidebar:
     st.header("Configuration")
     uploaded_file = st.file_uploader("Upload sales CSV", type=["csv"])
@@ -181,15 +208,21 @@ if run_button:
 
             st.success("Workflow complete!")
 
+            comparison_pct, comparison_col_config = _format_comparison_percentages(
+                training["comparison"], training.get("test_actual")
+            )
+            best_row = comparison_pct.iloc[0]
+
             col1, col2, col3, col4 = st.columns(4)
             col1.metric("Rows Cleaned", f"{metadata['clean_rows']:,}")
             col2.metric("Best Model", training["best_model_name"])
-            best_row = training["comparison"].iloc[0]
-            col3.metric("Test MAE", f"{best_row['MAE']:,.0f}")
-            col4.metric("Test R2", f"{best_row['R2']:+.4f}")
+            mae_pct = best_row["MAE (%)"]
+            r2_pct = best_row["R2 (%)"]
+            col3.metric("Test MAE (%)", f"{mae_pct:.2f}%" if pd.notna(mae_pct) else "N/A")
+            col4.metric("Test R2 (%)", f"{r2_pct:+.2f}%" if pd.notna(r2_pct) else "N/A")
 
             st.subheader("Model Performance Comparison")
-            st.dataframe(training["comparison"], use_container_width=True)
+            st.dataframe(comparison_pct, column_config=comparison_col_config, use_container_width=True)
 
             # Plots
             col_chart1, col_chart2 = st.columns(2)
